@@ -1,0 +1,47 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Profile {
+  id        String    @id @default(uuid())
+  username  String    @unique
+  createdAt DateTime  @default(now()) @map("created_at")
+  decks     Deck[]
+  bannedIn  BanRecord[]
+
+  @@map("profiles")
+}
+
+model Deck {
+  id          String   @id @default(uuid())
+  userId      String
+  name        String
+  description String?  @db.Text
+  deckCode    String   @map("deck_code")
+  format      String   @default("standard")
+  isPublic    Boolean  @default(true) @map("is_public")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+  user        Profile  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("decks")
+}
+
+model BanRecord {
+  id         String   @id @default(uuid())
+  playerId   String   @map("player_id")
+  guild      String?
+  reason     String?
+  createdAt  DateTime @default(now()) @map("created_at")
+  reporterId String?  @map("reporter_id")
+  reporter   Profile? @relation(fields: [reporterId], references: [id])
+  reportedBy String   @map("reported_by")
+
+  @@index([playerId])
+  @@map("ban_records")
+}
